@@ -363,11 +363,11 @@ label.lbl{display:block;font-weight:500;margin:24px 0 8px}
     <div class="grab"></div>
     <div class="sh"><h2 id="aboutH">Så räknas betyget</h2><button class="iconbtn" type="button" data-close aria-label="Stäng"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <p>Betyget går från 0 till 100 och vägs ihop av tre delar. Saknas en del räknas betyget på de andra och märks som ofullständigt.</p>
-    <p class="def"><b>Näring, 60 %.</b> Nutri-Score från Open Food Facts, omräknat till poäng: A ger 80–100, B 60–79, C 40–59, D 20–39 och E 0–19.</p>
-    <p class="def"><b>Tillsatser, 25 %.</b> Börjar på 100. Varje tillsats med måttlig risk drar av 30, 20, 15 och sedan 10 poäng. Fler än två tillsatser med låg risk drar av 3 poäng var.</p>
-    <p class="def"><b>Bearbetning, 15 %.</b> NOVA-grupp: obearbetad 100, matlagningsingrediens 80, bearbetad 55, ultraprocessad 15.</p>
+    <p class="def"><b>Näring, 50 %.</b> Nutri-Score från Open Food Facts, omräknat till poäng: A ger 80–100, B 60–79, C 40–59, D 20–39 och E 0–19.</p>
+    <p class="def"><b>Bearbetning, 30 %.</b> NOVA-grupp: obearbetad 100, matlagningsingrediens 85, bearbetad 60, ultraprocessad 10. Saknas NOVA-grupp uppskattas den från ingredienserna: färgämnen, sötningsmedel, emulgeringsmedel, arom, modifierad stärkelse och liknande betyder ultraprocessad.</p>
+    <p class="def"><b>Tillsatser, 20 %.</b> Börjar på 100. Varje tillsats med måttlig risk drar av 30, 20, 15 och sedan 10 poäng. Varje tillsats med låg risk drar av 4 poäng.</p>
     <p class="def"><b>Ekologiskt</b> ger 5 extra poäng.</p>
-    <p class="def"><b>Hög risk</b> (förbjuden i EU eller cancerframkallande enligt IARC grupp 1 eller 2A) gör att betyget aldrig blir högre än 49.</p>
+    <p class="def"><b>Tak på betyget.</b> Ultraprocessad mat eller en tillsats med hög risk (förbjuden i EU eller cancerframkallande enligt IARC grupp 1 eller 2A) ger högst 49. Saknas näringsvärden eller ingredienslista blir betyget högst 59.</p>
     <h2>Riskklasser för ämnen</h2>
     <p class="def"><b>Hög:</b> förbjuden i EU, eller IARC grupp 1 eller 2A i matrelevant användning.</p>
     <p class="def"><b>Måttlig:</b> EU-varning, IARC grupp 2B, EFSA-oro eller tydliga studier där orsakssamband inte är fastställt.</p>
@@ -603,9 +603,9 @@ function analyzeLocal(text, tags){
 }
 
 /* ================= Poäng =================
-   Tre delar vägs ihop: näring 60 %, tillsatser 25 %, bearbetning 15 %.
+   Tre delar vägs ihop: näring 50 %, bearbetning 30 %, tillsatser 20 %.
    Saknas en del räknas betyget på de övriga. Ekologiskt ger +5.
-   En tillsats med hög risk gör att betyget aldrig blir högre än 49. */
+   Tak: hög risk-tillsats eller ultraprocessad -> högst 49. Näringsvärden eller ingredienser saknas -> högst 59. */
 const RISK_ORDER = {hög:0, mellan:1, okänd:2, låg:3, info:4};
 const RISK_COLOR = {hög:'var(--bad)', mellan:'var(--mid)', låg:'var(--good)', okänd:'var(--none)', info:'var(--info)'};
 const RISK_LABEL = {hög:'Hög risk', mellan:'Måttlig risk', låg:'Låg risk', okänd:'Ej bedömd', info:'Bra att veta'};
@@ -628,23 +628,33 @@ function additivePoints(entries, hasData){
   const mid = sc.filter(e=>e.risk==='mellan').length, low = sc.filter(e=>e.risk==='låg').length;
   let pen = 0;
   for(let i=0;i<mid;i++) pen += MID_PEN[i] ?? 10;
-  pen += Math.max(0, low-2)*3;
+  pen += low*4;
   return clamp(100-pen, 0, 100);
 }
-const NOVA_PTS = {1:100, 2:80, 3:55, 4:15};
+const NOVA_PTS = {1:100, 2:85, 3:60, 4:10};
 const NOVA_TXT = {1:'obearbetad eller minimalt bearbetad', 2:'matlagningsingrediens', 3:'bearbetad', 4:'ultraprocessad'};
 function processingPoints(nova){ return NOVA_PTS[Number(nova)] ?? null; }
-const WEIGHTS = {n:.6, a:.25, p:.15};
+const WEIGHTS = {n:.5, a:.2, p:.3};
+// Saknas NOVA uppskattas ultraprocessad från ingredienserna, med samma sorts markörer som Open Food Facts använder:
+// färger, sötningsmedel, emulgerings- och förtjockningsmedel, smakförstärkare, glansmedel, arom, modifierad stärkelse m.fl.
+const NOVA4_CODE = /^e(1\d\d|9[56]\d|4\d\d|62\d|90\d)/;
+const NOVA4_NAME = ['Arom','Modifierad stärkelse','Maltodextrin','Hydrolyserat protein'];
+function estimateNova(entries){ return entries.some(e=>(e.code && NOVA4_CODE.test(e.code)) || NOVA4_NAME.includes(e.name)) ? 4 : null; }
 function computeScore(p, entries, hasIngredients){
-  const parts = {n:nutritionPoints(p.nutriGrade, p.nutriScore), a:additivePoints(entries, hasIngredients), p:processingPoints(p.nova)};
+  let nova = Number(p.nova)||null, novaEstimated = false;
+  if(!nova && hasIngredients){ nova = estimateNova(entries); novaEstimated = !!nova; }
+  const parts = {n:nutritionPoints(p.nutriGrade, p.nutriScore), a:additivePoints(entries, hasIngredients), p:processingPoints(nova)};
   let sw = 0, sum = 0;
   for(const k in parts) if(parts[k]!==null){ sw += WEIGHTS[k]; sum += WEIGHTS[k]*parts[k]; }
-  const capped = entries.some(e=>e.risk==='hög');
-  if(!sw) return {total:null, parts, complete:false, capped, organic:!!p.organic, onlyAdditives:false};
+  const highRisk = entries.some(e=>e.risk==='hög'), ultra = nova===4;
+  const base = {parts, nova, novaEstimated, highRisk, ultra, organic:!!p.organic};
+  if(!sw) return {...base, total:null, complete:false, cap:null, onlyAdditives:false};
   let total = sum/sw;
   if(p.organic) total += 5;
-  if(capped) total = Math.min(total, 49);
-  return {total:Math.round(clamp(total,0,100)), parts, capped, organic:!!p.organic,
+  let cap = null;
+  if((parts.n===null || parts.a===null) && total>59){ total = 59; cap = 'ofullständig'; }
+  if((highRisk || ultra) && total>49){ total = 49; cap = highRisk ? 'risk' : 'ultra'; }
+  return {...base, total:Math.round(clamp(total,0,100)), cap,
     complete:Object.values(parts).every(v=>v!==null), onlyAdditives:parts.n===null && parts.p===null};
 }
 function verdict(t){
@@ -677,10 +687,11 @@ function nutrientFacts(p){
   if(typeof pro==='number' && pro>=8) good.push({title:pro>=16?'Mycket protein':'Protein', value:fmtG(pro), c:'var(--good)'});
   return {bad, good};
 }
-function buildFacts(p, res){
+function buildFacts(p, res, s){
   const {bad, good} = nutrientFacts(p);
-  if(p.nova==4) bad.push({title:'Ultraprocessad', value:'NOVA 4', c:'var(--mid)', w:2});
-  else if(p.nova==1) good.push({title:'Obearbetad', value:'NOVA 1', c:'var(--good)'});
+  if(s.nova===4) bad.push({title:'Ultraprocessad', value:s.novaEstimated?'uppskattad':'NOVA 4', c:'var(--bad)', w:4});
+  else if(s.nova===3) bad.push({title:'Bearbetad', value:'NOVA 3', c:'var(--mid)', w:1});
+  else if(s.nova===1) good.push({title:'Obearbetad', value:'NOVA 1', c:'var(--good)'});
   for(const e of res.entries){
     if(e.risk==='hög') bad.push({entry:e, c:'var(--bad)', w:5});
     else if(e.risk==='mellan') bad.push({entry:e, c:'var(--mid)', w:2});
@@ -884,10 +895,27 @@ function eanOk(c){
 function loadHistory(){ return lsGet('hist',[]); }
 function saveHistory(item){
   const h = loadHistory().filter(x=>x.code!==item.code);
-  h.unshift({...item, ts:Date.now()}); lsSet('hist', h.slice(0,30));
+  h.unshift({...item, ts:Date.now(), v:SCORE_V}); lsSet('hist', h.slice(0,30));
+}
+const SCORE_V = 2;
+function rescoreHistory(h){
+  let changed = false;
+  const cache = lsGet('cache',{}), own = localProducts();
+  for(const x of h){
+    if(x.v===SCORE_V) continue;
+    const p = cache[x.code] ? {...cache[x.code]} : own[x.code] ? fromOwn(own[x.code], x.code) : null;
+    if(p){
+      if(p.source==='off' && !p.text && own[x.code]) p.text = own[x.code].text;
+      const res = analyze(p.text, p.tags);
+      x.score = computeScore(p, res.entries, res.hasIngredients).total;
+    }else x.score = null;
+    x.v = SCORE_V; changed = true;
+  }
+  if(changed) lsSet('hist', h);
+  return h;
 }
 function renderHistory(){
-  const h = loadHistory();
+  const h = rescoreHistory(loadHistory());
   $('histSec').hidden = !h.length; $('homeEmpty').hidden = !!h.length;
   const ul = $('hist'); ul.replaceChildren();
   for(const x of h){
@@ -1027,7 +1055,7 @@ function copyUnresolved(names, b){
 function renderResult(p, res, notes){
   const s = computeScore(p, res.entries, res.hasIngredients);
   const [word, color] = verdict(s.total);
-  const facts = buildFacts(p, res);
+  const facts = buildFacts(p, res, s);
   const why = (facts.bad.length ? facts.bad : facts.good).slice(0,2).map(factName).join(' · ');
   const name = p.name || 'Namnlös produkt';
 
@@ -1042,9 +1070,12 @@ function renderResult(p, res, notes){
     el('div',{class:'prod'}, img, el('div',{}, el('div',{class:'name'}, name), el('div',{class:'sub'}, [p.brand, p.qty].filter(Boolean).join(' · ') || (p.source==='own' ? 'Från ditt foto' : '')))),
     el('div',{class:'score'}, ring, el('div',{}, el('div',{class:'word',style:`--c:${color}`}, word), why ? el('div',{class:'why'}, why) : null)));
   const addNote = (txt, warn)=>hero.append(el('div',{class:'note'+(warn?' warn':'')}, icon(warn?'warn':'info'), el('span',{}, txt)));
-  if(s.capped) addNote('Innehåller en tillsats med hög risk, så betyget kan inte bli högre än 49.', true);
+  if(s.cap==='risk') addNote('Innehåller en tillsats med hög risk, så betyget kan inte bli högre än 49.', true);
+  else if(s.cap==='ultra') addNote('Ultraprocessad'+(s.novaEstimated?' (uppskattat från ingredienserna)':'')+', så betyget kan inte bli högre än 49.', true);
+  else if(s.cap==='ofullständig') addNote((s.parts.n===null ? 'Näringsvärden' : 'Ingredienslistan')+' saknas, så betyget kan inte bli högre än 59.');
   if(s.total!==null && s.onlyAdditives) addNote('Betyget gäller bara tillsatser. Näringsvärden och bearbetning saknas.');
   else if(s.total!==null && !s.complete) addNote('Ofullständigt betyg: '+[s.parts.n===null&&'näringsvärden', s.parts.a===null&&'ingredienslista', s.parts.p===null&&'bearbetningsgrad'].filter(Boolean).join(' och ')+' saknas.');
+  if(s.highRisk && s.ultra && s.cap==='risk') addNote('Varan är dessutom ultraprocessad.');
   (notes||[]).forEach(n=>addNote(n));
   const side = el('div',{class:'side'}, hero);
   if(res.looking) side.append(el('div',{class:'loadline'}, el('span',{class:'spin'}), res.progress || `Slår upp ${Math.min(8,res.cands.length)} okända ämnen på nätet`));
@@ -1071,11 +1102,13 @@ function renderResult(p, res, notes){
     if(res.failed.length) main.append(el('p',{class:'others',style:'margin-top:8px'}, 'Uppslag misslyckades för: '+res.failed.join('; ')));
     if(res.others.length) main.append(el('details',{class:'others',style:'margin-top:8px'}, el('summary',{}, `Vanliga ingredienser (${res.others.length})`), el('p',{}, res.others.join(', '))));
   }
+  const addDesc = (()=>{ if(!res.hasIngredients) return 'Ingredienslista saknas.';
+    const h = res.entries.filter(e=>e.risk==='hög').length, m = res.entries.filter(e=>e.risk==='mellan').length, l = res.entries.filter(e=>e.risk==='låg').length;
+    return h ? `${h} med hög risk.` : (m||l) ? [m&&`${m} med måttlig risk`, l&&`${l} med låg risk`].filter(Boolean).join(', ')+'.' : 'Inga bedömda tillsatser.'; })();
   main.append(el('h2',{}, 'Så blev betyget'), el('div',{class:'parts'},
-    partRow('Näring, 60 %', s.parts.n, p.nutriGrade && BANDS[String(p.nutriGrade).toLowerCase()] ? `Nutri-Score ${p.nutriGrade.toUpperCase()}.` : 'Näringsvärden saknas.'),
-    partRow('Tillsatser, 25 %', s.parts.a, !res.hasIngredients ? 'Ingredienslista saknas.' : (()=>{ const m = res.entries.filter(e=>e.risk==='mellan').length, h = res.entries.filter(e=>e.risk==='hög').length, l = res.entries.filter(e=>e.risk==='låg').length;
-      return h ? `${h} med hög risk.` : (m||l) ? [m&&`${m} med måttlig risk`, l&&`${l} med låg risk`].filter(Boolean).join(', ')+'.' : 'Inga bedömda tillsatser.'; })()),
-    partRow('Bearbetning, 15 %', s.parts.p, p.nova ? `NOVA ${p.nova}: ${NOVA_TXT[p.nova]||''}.` : 'Bearbetningsgrad saknas.')),
+    partRow('Näring, 50 %', s.parts.n, p.nutriGrade && BANDS[String(p.nutriGrade).toLowerCase()] ? `Nutri-Score ${p.nutriGrade.toUpperCase()}.` : 'Näringsvärden saknas.'),
+    partRow('Bearbetning, 30 %', s.parts.p, s.nova ? `NOVA ${s.nova}: ${NOVA_TXT[s.nova]||''}${s.novaEstimated?', uppskattat från ingredienserna':''}.` : 'Bearbetningsgrad saknas.'),
+    partRow('Tillsatser, 20 %', s.parts.a, addDesc)),
     btn('Så räknas betyget','ghost',()=>go('om')));
   main.append(el('p',{class:'foot'}, p.source==='own' ? 'Ingredienserna kommer från din egen databas.' : ['Källa: ', el('a',{href:`https://world.openfoodfacts.org/product/${encodeURIComponent(p.code)}`,target:'_blank',rel:'noopener'},'Open Food Facts'), '. Uppgifterna fylls i av användare och kan vara fel. Inget medicinskt råd.']));
 
