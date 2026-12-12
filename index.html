@@ -374,8 +374,9 @@ label.lbl{display:block;font-weight:500;margin:24px 0 8px}
     <p class="def"><b>Bearbetning, 30 %.</b> NOVA-grupp: obearbetad 100, matlagningsingrediens 85, bearbetad 60, ultraprocessad 10. Saknas NOVA-grupp uppskattas den från ingredienserna: färgämnen, sötningsmedel, emulgeringsmedel, arom, modifierad stärkelse och liknande betyder ultraprocessad.</p>
     <p class="def"><b>Tillsatser, 20 %.</b> Börjar på 100. Varje tillsats med måttlig risk drar av 30, 20, 15 och sedan 10 poäng. Varje tillsats med låg risk drar av 4 poäng.</p>
     <p class="def"><b>Ekologiskt</b> ger 5 extra poäng.</p>
-    <p class="def"><b>Tak på betyget.</b> Chark (processat kött som skinka, korv och bacon), ultraprocessad mat eller en tillsats med hög risk (förbjuden i EU eller cancerframkallande enligt IARC grupp 1 eller 2A) ger högst 49. Saknas näringsvärden eller ingredienslista blir betyget högst 59.</p>
-    <p class="def"><b>Chark</b> klassas som cancerframkallande av WHO:s cancerforskningsbyrå IARC (grupp 1, 2015). Livsmedelsverkets kostråd från 2025: ät högst 350 g rött kött och chark i veckan, och låt bara en liten del vara chark.</p>
+    <p class="def"><b>Tak på betyget.</b> Chark (processat kött som skinka, korv och bacon), ultraprocessad mat eller en tillsats med hög risk (starka belägg för att den skadar människor, till exempel cancerframkallande enligt IARC grupp 1 eller 2A) ger högst 49. Saknas näringsvärden eller ingredienslista blir betyget högst 59.</p>
+    <p class="def"><b>Chark</b> klassas som cancerframkallande av WHO:s cancerforskningsbyrå IARC (grupp 1, 2015). Varje 50 g om dagen ökar risken för tjocktarmscancer med cirka 18 procent. Rent, obehandlat kött räknas inte som chark och sänker inte betyget: där är sambandet med cancer betydligt svagare, och köttet ger protein, järn, zink och B12.</p>
+    <p class="def"><b>Grunden för betyget</b> är forskning om hur maten påverkar kroppen, inte om den är godkänd. En tillsats kan vara tillåten i EU och ändå få avdrag.</p>
     <h2>Riskklasser för ämnen</h2>
     <p class="def"><b>Hög:</b> förbjuden i EU, eller IARC grupp 1 eller 2A i matrelevant användning.</p>
     <p class="def"><b>Måttlig:</b> EU-varning, IARC grupp 2B, EFSA-oro eller tydliga studier där orsakssamband inte är fastställt.</p>
@@ -648,10 +649,10 @@ const WEIGHTS = {n:.5, a:.2, p:.3};
 const NOVA4_CODE = /^e(1\d\d|9[56]\d|4\d\d|62\d|90\d)/;
 const NOVA4_NAME = ['Arom','Modifierad stärkelse','Maltodextrin','Hydrolyserat protein'];
 function estimateNova(entries){ return entries.some(e=>(e.code && NOVA4_CODE.test(e.code)) || NOVA4_NAME.includes(e.name)) ? 4 : null; }
-/* Chark (processat kött): IARC grupp 1 (2015). Livsmedelsverket 2025: högst 350 g rött kött i veckan, bara en liten del chark. */
+/* Chark (processat kött): IARC grupp 1 (2015). Obehandlat kött ingår inte: svagare evidens (IARC 2A, Lescinsky m.fl. 2022). */
 const CHARK = {code:null, name:'Chark (processat kött)', risk:'hög',
-  effect:'Kött som rökts, saltats, rimmats eller konserverats, till exempel skinka, korv, bacon och salami. WHO:s cancerforskningsbyrå IARC klassar chark som cancerframkallande (grupp 1): varje 50 g om dagen ökar risken för tjocktarmscancer med cirka 18 procent. Livsmedelsverkets kostråd från 2025: ät högst 350 g rött kött och chark i veckan, och låt bara en liten del vara chark.',
-  source:'IARC 2015, Livsmedelsverket 2025'};
+  effect:'Kött som rökts, saltats, rimmats eller konserverats, till exempel skinka, korv, bacon och salami. WHO:s cancerforskningsbyrå IARC klassar chark som cancerframkallande (grupp 1): varje 50 g om dagen ökar risken för tjocktarmscancer med cirka 18 procent. Nitrit och rökning bidrar genom att bilda nitrosaminer och andra cancerframkallande ämnen. Rent, obehandlat kött har ett betydligt svagare samband med cancer och räknas inte hit.',
+  source:'IARC 2015, Lescinsky m.fl. Nature Medicine 2022'};
 const CHARK_CAT = /^en:(prepared-meats|hams|cooked-hams|smoked-hams|dry-hams|sausages|frankfurters|dry-sausages|salamis|bacon|cured-meats|cold-cuts|pates|liver-pates|meat-pates|chorizo)$/;
 const CHARK_NAME = /(skinka|salami|bacon|kassler|chorizo|prosciutto|serrano|pancetta|pepperoni|pastrami|leverpastej|medwurst|isterband|bratwurst|\bkorv|falukorv|prinskorv|wienerkorv|grillkorv|kabanoss|chark)/i;
 const NOT_MEAT = /(vegan|vego|vegetar|växtbas|plant|quorn|oumph|soja|meat-analogue|meat-alternative)/i;
@@ -749,9 +750,9 @@ async function sbFn(body){
 }
 
 /* ================= Nätuppslag av okända ämnen ================= */
-const SYSTEM_PROMPT = `Du bedömer livsmedelsingredienser och tillsatser åt en svensk konsumentapp. Använd webbsökning och prioritera källor som EFSA, IARC, Livsmedelsverket, EU-kommissionen, WHO och Open Food Facts. Svara ENDAST med ett JSON-objekt, utan kodblock eller annan text:
+const SYSTEM_PROMPT = `Du bedömer livsmedelsingredienser och tillsatser åt en svensk konsumentapp. Använd webbsökning och utgå bara från vad forskningen visar om effekten på människokroppen: metaanalyser, stora kohortstudier, kliniska studier, IARC-monografier och EFSA:s genomgångar av studierna. Att ett ämne är godkänt av en myndighet eller EU betyder inte att det är ofarligt, och myndigheters kostråd är inte belägg i sig. Svara ENDAST med ett JSON-objekt, utan kodblock eller annan text:
 {"name":"ämnets svenska namn","risk":"låg|mellan|hög|okänd","effect":"2-3 meningar på svenska om vad ämnet gör i kroppen och varför det är eller inte är en risk. Ange osäkerhet.","sources":["https://..."]}
-Riskskala: hög = förbjuden i EU eller IARC grupp 1/2A i matrelevant användning. mellan = EU-varning, IARC 2B, EFSA-oro eller tydliga studier där orsakssamband inte är fastställt. låg = godkänd utan känd oro. okänd = du hittar ingen tillförlitlig källa. Gissa aldrig: välj okänd hellre än att hitta på. Är det ett vanligt livsmedel (till exempel mjölk eller vetemjöl) ska risk vara låg och effect "Vanligt livsmedel utan känd oro." Ange bara käll-URL:er du faktiskt har hittat.`;
+Riskskala: hög = starka belägg för skada på människor i de mängder som finns i mat (till exempel IARC grupp 1/2A eller tydliga effekter i studier). mellan = tydliga studier som tyder på skada där orsakssambandet inte är fastställt, eller IARC 2B. låg = studerat utan tecken på skada. okänd = du hittar ingen tillförlitlig källa. Gissa aldrig: välj okänd hellre än att hitta på. Är det ett vanligt livsmedel (till exempel mjölk eller vetemjöl) ska risk vara låg och effect "Vanligt livsmedel utan känd oro." Ange bara käll-URL:er du faktiskt har hittat.`;
 function parseAi(text){
   const a = text.indexOf('{'), b = text.lastIndexOf('}');
   if(a<0 || b<a) throw new Error('Oväntat svar från AI');
@@ -1070,7 +1071,7 @@ function partRow(title, v, desc){
     el('p',{class:'pd'}, desc));
 }
 function copyUnresolved(names, b){
-  const txt = 'Bedöm dessa ingredienser/tillsatser åt min matskanner och skriv varje som en rad i exakt det här formatet, med svensk förklaring av vad ämnet gör i kroppen och en källa (EFSA, IARC, EU eller liknande). Gissa inte: skriv "okänd" om du inte vet.\n'
+  const txt = 'Bedöm dessa ingredienser/tillsatser åt min matskanner och skriv varje som en rad i exakt det här formatet, med svensk förklaring av vad ämnet gör i kroppen och en källa (forskningsstudie, IARC eller EFSA:s genomgång av studierna). Gissa inte: skriv "okänd" om du inte vet.\n'
     + "A(kod eller null,'Namn','låg|mellan|hög|info','Förklaring.','Källa',['alias']);\n\nÄmnen:\n- " + names.join('\n- ');
   navigator.clipboard.writeText(txt).then(()=>toast('Listan är kopierad. Klistra in den i Claude.'), ()=>toast('Kunde inte kopiera.'));
 }
@@ -1095,7 +1096,7 @@ function renderResult(p, res, notes){
   const addNote = (txt, warn)=>hero.append(el('div',{class:'note'+(warn?' warn':'')}, icon(warn?'warn':'info'), el('span',{}, txt)));
   const alerts = [];
   const alert = (title, text)=>alerts.push(el('div',{class:'alert'}, icon('warn'), el('div',{}, el('b',{}, title), el('span',{}, text))));
-  if(s.chark) alert('Chark, processat kött', 'Cancerframkallande enligt WHO. Livsmedelsverket råder att bara en liten del av högst 350 g rött kött i veckan är chark.');
+  if(s.chark) alert('Chark, processat kött', 'Cancerframkallande enligt WHO:s cancerforskningsbyrå IARC. Varje 50 g om dagen ökar risken för tjocktarmscancer med cirka 18 procent.');
   if(s.ultra) alert('Ultraprocessad'+(s.novaEstimated?' (uppskattat)':''), 'Industriellt tillverkad, ofta med tillsatser och ingredienser som inte finns i ett vanligt kök.');
   if(s.highRisk){ const hi = res.entries.filter(e=>e.risk==='hög').map(e=>e.code ? 'E'+e.code.slice(1)+' '+e.name.replace(/\s*\(E\d+[a-z]?\)/i,'') : e.name);
     alert('Tillsats med hög risk', hi.join(', ')+'. Tryck på raden nedan för att läsa varför.'); }
