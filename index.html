@@ -529,6 +529,9 @@ A('e476','Polyglycerolpolyricinoleat (PGPR)','låg',EMUL,'EFSA 2017',['pgpr']);
 A('e481','Natriumstearoyl-2-laktylat','låg',EMUL,'EFSA 2013');
 A('e500','Natriumkarbonater','låg','Bikarbonat och soda som jäsmedel och syraregulator. Ofarligt vid normalt intag.','EFSA 2015',['natriumbikarbonat','bikarbonat']);
 A('e170','Kalciumkarbonat','låg','Kalk som tillsats och kalktillskott. Ofarligt vid normalt intag.','EFSA 2011');
+A('e535','Natriumferrocyanid','låg','Klumpförebyggande medel i salt. Cyaniden sitter hårt bunden och frigörs inte i kroppen vid de små mängder som används. Inga skador påvisade i studier.','EFSA 2018',['natriumferrocyanid']);
+A('e536','Kaliumferrocyanid','låg','Klumpförebyggande medel i salt. Cyaniden sitter hårt bunden och frigörs inte i kroppen vid de små mängder som används. Inga skador påvisade i studier.','EFSA 2018',['kaliumferrocyanid']);
+A('e538','Kalciumferrocyanid','låg','Klumpförebyggande medel i salt. Samma bedömning som E535 och E536: inga skador påvisade vid normalt intag.','EFSA 2018',['kalciumferrocyanid']);
 A('e551','Kiseldioxid','låg','Klumpförebyggande medel. EFSA har pekat på kunskapsluckor kring nanopartiklar, men inga skador är påvisade vid normalt intag.','EFSA 2018');
 A('e422','Glycerol','låg','Fuktbevarande och sötande ämne. Ofarligt vid normalt intag; mycket stora mängder kan ge huvudvärk och lös mage.','EFSA');
 
@@ -569,7 +572,7 @@ A(null,'Modifierad stärkelse','info','Kemiskt eller fysikaliskt bearbetad stär
 A(null,'Hydrolyserat protein','info','Nedbrutet protein som smakförstärkare. Innehåller fritt glutamat, se MSG. Ett tecken på ultraprocessad mat.','EFSA',['hydrolyserat vegetabiliskt protein','hydrolyserat sojaprotein','hydrolyserat protein']);
 A(null,'Jästextrakt','info','Smakförstärkare som naturligt innehåller glutamat. Ofarligt för de flesta.','EFSA',['jästextrakt']);
 A(null,'Arom','info','Arom anges ofta utan att man ser vilka ämnen det är. Naturlig arom kan fortfarande vara industriellt framställd. Ett tecken på ultraprocessad mat men normalt ingen hälsorisk i sig.','EU 1334/2008',['arom','aromer','naturlig arom','naturliga aromer','aromämnen','smakämnen']);
-A(null,'Salt','info','Högt saltintag höjer blodtrycket. WHO rekommenderar under 5 g salt per dag.','WHO 2023',['salt','havssalt','natriumklorid','flingsalt']);
+A(null,'Salt','info','Högt saltintag höjer blodtrycket. Det är natriumet som gör det, så havssalt och flingsalt påverkar kroppen likadant som vanligt salt. Havssalt innehåller bara spår av andra mineraler och saknar oftast tillsatt jod, som kroppen behöver för sköldkörteln. WHO rekommenderar under 5 g salt per dag.','WHO 2023, Zimmermann 2009 (jodbrist)',['salt','havssalt','natriumklorid','flingsalt']);
 
 /* ================= Tolkning av ingredienslistor ================= */
 const CAT = /^(färgämnen?|konserveringsmedel|emulgeringsmedel|emulgator|antioxidationsmedel|antioxidant|surhetsreglerande medel|surhetsreglerare|förtjockningsmedel|stabiliseringsmedel|stabilisator|sötningsmedel|smakförstärkare|ytbehandlingsmedel|klumpförebyggande medel|jäsmedel|vattenbindande medel|fyllnadsmedel|skumdämpande medel|geleringsmedel)\s*:?\s*/i;
