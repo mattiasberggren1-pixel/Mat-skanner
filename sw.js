@@ -1,5 +1,5 @@
 /* Matskanner: appen fungerar offline. Sidan hämtas alltid från nätet först så att nya versioner syns direkt. */
-const CACHE = 'matskanner-v6';
+const CACHE = 'matskanner-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate', e=>{
