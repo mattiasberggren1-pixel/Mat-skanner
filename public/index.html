@@ -370,11 +370,11 @@ label.lbl{display:block;font-weight:500;margin:24px 0 8px}
     <div class="grab"></div>
     <div class="sh"><h2 id="aboutH">Så räknas betyget</h2><button class="iconbtn" type="button" data-close aria-label="Stäng"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <p>Betyget går från 0 till 100 och vägs ihop av tre delar. Saknas en del räknas betyget på de andra och märks som ofullständigt.</p>
-    <p class="def"><b>Näring, 50 %.</b> Nutri-Score från Open Food Facts, omräknat till poäng: A ger 80–100, B 60–79, C 40–59, D 20–39 och E 0–19.</p>
+    <p class="def"><b>Näring, 50 %.</b> Nutri-Score från Open Food Facts, omräknat till poäng: A ger 80–100, B 60–79, C 40–59, D 20–39 och E 0–19. Saknar varan Nutri-Score räknar appen ut det från näringsvärdena. Socker som bara kommer från mjölk, frukt eller grönsaker visas som naturligt, tillsatt socker visas som en nackdel.</p>
     <p class="def"><b>Bearbetning, 30 %.</b> NOVA-grupp: obearbetad 100, matlagningsingrediens 85, bearbetad 60, ultraprocessad 10. Saknas NOVA-grupp uppskattas den från ingredienserna: färgämnen, sötningsmedel, emulgeringsmedel, arom, modifierad stärkelse och liknande betyder ultraprocessad.</p>
     <p class="def"><b>Tillsatser, 20 %.</b> Börjar på 100. Varje tillsats med måttlig risk drar av 30, 20, 15 och sedan 10 poäng. Varje tillsats med låg risk drar av 4 poäng.</p>
     <p class="def"><b>Ekologiskt</b> ger 5 extra poäng.</p>
-    <p class="def"><b>Tak på betyget.</b> Chark (processat kött som skinka, korv och bacon), ultraprocessad mat eller en tillsats med hög risk (starka belägg för att den skadar människor, till exempel cancerframkallande enligt IARC grupp 1 eller 2A) ger högst 49. Saknas näringsvärden eller ingredienslista blir betyget högst 59.</p>
+    <p class="def"><b>Tak på betyget.</b> Chark (processat kött som skinka, korv och bacon), ultraprocessad mat eller en tillsats med hög risk (starka belägg för att den skadar människor, till exempel cancerframkallande enligt IARC grupp 1 eller 2A) ger högst 49. Ultraprocessad mat med Nutri-Score E ger högst 24. Saknas näringsvärden eller ingredienslista blir betyget högst 59.</p>
     <p class="def"><b>Chark</b> klassas som cancerframkallande av WHO:s cancerforskningsbyrå IARC (grupp 1, 2015). Varje 50 g om dagen ökar risken för tjocktarmscancer med cirka 18 procent. Rent, obehandlat kött räknas inte som chark och sänker inte betyget: där är sambandet med cancer betydligt svagare, och köttet ger protein, järn, zink och B12.</p>
     <p class="def"><b>Grunden för betyget</b> är forskning om hur maten påverkar kroppen, inte om den är godkänd. En tillsats kan vara tillåten i EU och ändå få avdrag.</p>
     <h2>Riskklasser för ämnen</h2>
@@ -530,8 +530,8 @@ A('e432','Polysorbat 20','mellan',EM2,'Chassaing m.fl. 2015');
 A('e433','Polysorbat 80','mellan',EM2,'Chassaing m.fl. 2015');
 A('e466','Karboxymetylcellulosa','mellan',EM2,'Chassaing m.fl. 2015',['cmc']);
 A('e322','Lecitin','låg','Emulgeringsmedel från soja eller solros som även finns naturligt i ägg. Ofarligt för de flesta; sojalecitin kan innehålla spår av sojaprotein.','EFSA 2017',['sojalecitin','solroslecitin']);
-A('e471','Mono- och diglycerider av fettsyror','låg',EMUL,'EFSA 2017',['diglycerider','monoglycerider']);
-A('e472','Estrar av mono- och diglycerider','låg',EMUL,'EFSA 2020');
+A('e471','Mono- och diglycerider av fettsyror','mellan','Emulgeringsmedel i bröd, glass och färdigmat. I den franska NutriNet-Santé-studien med över 90 000 vuxna var högre intag kopplat till mer hjärt-kärlsjukdom och vissa cancerformer (bröst och prostata). Det är observationsstudier, så orsakssambandet är inte bevisat.','Sellem m.fl. BMJ 2023 och PLoS Medicine 2024',['diglycerider','monoglycerider']);
+A('e472','Estrar av mono- och diglycerider','mellan','Emulgeringsmedel, ofta i bröd och bakverk. I NutriNet-Santé var särskilt E472e kopplat till mer hjärt-kärlsjukdom och bröstcancer. Observationsstudier, så orsakssambandet är inte bevisat.','Sellem m.fl. BMJ 2023 och PLoS Medicine 2024');
 A('e473','Sackarosestrar av fettsyror','låg',EMUL,'EFSA 2010');
 A('e476','Polyglycerolpolyricinoleat (PGPR)','låg',EMUL,'EFSA 2017',['pgpr']);
 A('e481','Natriumstearoyl-2-laktylat','låg',EMUL,'EFSA 2013');
@@ -549,12 +549,12 @@ A('e421','Mannitol','låg',POLY,'EU 1169/2011');
 A('e965','Maltitol','låg',POLY,'EU 1169/2011');
 A('e966','Laktitol','låg',POLY,'EU 1169/2011');
 A('e967','Xylitol','låg',POLY+' Xylitol är mycket giftigt för hundar.','EU 1169/2011');
-A('e968','Erytritol','låg',POLY+' En studie 2023 kopplade höga nivåer av erytritol i blodet till fler hjärt-kärlhändelser. Det är observation och orsakssamband är inte bevisat.','EFSA 2023, Witkowski m.fl. 2023',['erytrit']);
+A('e968','Erytritol','mellan','Sötningsmedel (sockeralkohol). Höga halter i blodet var kopplade till fler hjärtinfarkter och stroke, och i ett försök gjorde en dryck med erytritol blodplättarna mer benägna att klumpa ihop sig. Kan ge lös mage i större mängd.','Witkowski m.fl. Nature Medicine 2023 och ATVB 2024',['erytrit']);
 A('e950','Acesulfamkalium','mellan','Syntetiskt sötningsmedel. EFSA anser det säkert inom tillåtet intag. En stor fransk kohortstudie (NutriNet-Santé 2022) kopplade sötningsmedel, särskilt aspartam och acesulfamkalium, till något högre cancerrisk. Orsakssamband är inte visat.','EFSA, Debras m.fl. 2022',['acesulfam','acesulfam k']);
 A('e951','Aspartam','mellan','IARC klassade 2023 aspartam som möjligen cancerframkallande (grupp 2B), men WHO:s expertpanel JECFA behöll gränsen 40 mg/kg kroppsvikt per dag, långt över normalt intag. Måste undvikas vid fenylketonuri (PKU).','IARC/WHO 2023');
 A('e952','Cyklamat','mellan','Sötningsmedel som är förbjudet i USA men tillåtet i EU med en gräns. Barn som dricker mycket light-produkter kan komma nära gränsen.','EFSA 2000');
 A('e954','Sackarin','låg','Äldsta sötningsmedlet. Tidigare misstänkt för blåscancer utifrån råttförsök, men det gäller inte människa och IARC flyttade ämnet till grupp 3 (ej klassificerbart) 1999.','IARC 1999');
-A('e955','Sukralos','låg','Sötningsmedel. En studie 2023 visade att ett nedbrytningsämne kan skada DNA i cellförsök. EFSA har inte ändrat sin bedömning och evidens hos människor saknas.','EFSA, Schiffman m.fl. 2023');
+A('e955','Sukralos','mellan','Sötningsmedel. Kan påverka tarmfloran och blodsockerregleringen, och ett nedbrytningsämne (sukralos-6-acetat) skadade arvsmassan i laboratorieförsök. Effekten hos människor vid normalt intag är inte fastställd.','Schiffman m.fl. 2023, Suez m.fl. Cell 2022');
 A('e960','Steviolglykosider','låg','Sötningsmedel från stevia. EFSA har satt ett tillåtet intag; vanligt intag ligger under det.','EFSA 2010',['stevia']);
 
 /* Smak, övrigt */
@@ -640,6 +640,29 @@ function nutritionPoints(grade, score){
   if(typeof score==='number' && score>=smin && score<=smax) return Math.round(hi - (score-smin)/(smax-smin)*(hi-lo));
   return Math.round((hi+lo)/2);
 }
+/* Egen beräkning av Nutri-Score (2023 års algoritm för vanliga livsmedel) när Open Food Facts saknar betyg men har näringsvärden.
+   Drycker, fetter och ost har egna tabeller i Nutri-Score och räknas därför inte här. */
+const NS_SKIP = /^en:(beverages|waters|drinks|fats|vegetable-oils|olive-oils|butters|cheeses)$/;
+function steps(v, list){ let n = 0; for(const t of list) if(v>t) n++; return n; }
+function ownNutriScore(p, skipSugar){
+  const nu = p.nutr || {}, num = k=>typeof nu[k]==='number' ? nu[k] : (typeof nu[k]==='string' && nu[k]!=='' && !isNaN(nu[k]) ? Number(nu[k]) : null);
+  if((p.cats||[]).some(c=>NS_SKIP.test(c))) return null;
+  let kj = num('energy-kj_100g'); const kcal = num('energy-kcal_100g');
+  if(kj===null && kcal!==null) kj = kcal*4.184;
+  const sug = num('sugars_100g'), sat = num('saturated-fat_100g'), salt = num('salt_100g');
+  if(kj===null || sug===null || sat===null || salt===null) return null;
+  const fib = num('fiber_100g') ?? 0, pro = num('proteins_100g') ?? 0;
+  const fvl = num('fruits-vegetables-legumes-estimate-from-ingredients_100g') ?? num('fruits-vegetables-nuts-estimate-from-ingredients_100g') ?? 0;
+  const neg = steps(kj,[335,670,1005,1340,1675,2010,2345,2680,3015,3350])
+    + (skipSugar ? 0 : steps(sug,[3.4,6.8,10,14,17,20,24,27,31,34,37,41,44,48,51]))
+    + steps(sat,[1,2,3,4,5,6,7,8,9,10])
+    + steps(salt,[0.2,0.4,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3,3.2,3.4,3.6,3.8,4]);
+  const fvlP = fvl>80 ? 5 : fvl>60 ? 2 : fvl>40 ? 1 : 0;
+  const proP = (neg>=11 && fvlP<5) ? 0 : steps(pro,[2.4,4.8,7.2,9.6,12,14,17]);
+  const score = neg - proP - steps(fib,[3,4.1,5.2,6.3,7.4]) - fvlP;
+  const grade = score<=0 ? 'a' : score<=2 ? 'b' : score<=10 ? 'c' : score<=18 ? 'd' : 'e';
+  return {grade, score};
+}
 const MID_PEN = [30,20,15];
 function additivePoints(entries, hasData){
   if(!hasData) return null;
@@ -675,17 +698,23 @@ function isChark(cats, name){
 function computeScore(p, entries, hasIngredients){
   let nova = Number(p.nova)||null, novaEstimated = false;
   if(!nova && hasIngredients){ nova = estimateNova(entries); novaEstimated = !!nova; }
-  const parts = {n:nutritionPoints(p.nutriGrade, p.nutriScore), a:additivePoints(entries, hasIngredients), p:processingPoints(nova)};
+  let ns = {grade:p.nutriGrade, score:p.nutriScore}, nutriEstimated = false, sugarNatural = false;
+  if(!BANDS[String(ns.grade||'').toLowerCase()]){ const own = ownNutriScore(p); if(own){ ns = own; nutriEstimated = true; } }
+  /* Socker som bara sitter i hel frukt, grönsaker eller mjölk räknas inte som tillsatt socker (WHO:s "free sugars"). Drycker undantas: juice räknas som tillsatt. */
+  if(hasAddedSugar(p)===false && num100(p,'sugars')>5){ const own = ownNutriScore(p, true); if(own){ ns = own; nutriEstimated = true; sugarNatural = true; } }
+  const parts = {n:nutritionPoints(ns.grade, ns.score), a:additivePoints(entries, hasIngredients), p:processingPoints(nova)};
   let sw = 0, sum = 0;
   for(const k in parts) if(parts[k]!==null){ sw += WEIGHTS[k]; sum += WEIGHTS[k]*parts[k]; }
   const highRisk = entries.some(e=>e.risk==='hög'), ultra = nova===4, chark = !!p.chark;
-  const base = {parts, nova, novaEstimated, highRisk, ultra, chark, organic:!!p.organic};
+  const base = {parts, nova, novaEstimated, nutriGrade:ns.grade||null, nutriEstimated, sugarNatural, highRisk, ultra, chark, organic:!!p.organic};
   if(!sw) return {...base, total:null, complete:false, cap:null, onlyAdditives:false};
   let total = sum/sw;
   if(p.organic) total += 5;
   let cap = null;
   if((parts.n===null || parts.a===null) && total>59){ total = 59; cap = 'ofullständig'; }
   if((chark || highRisk || ultra) && total>49){ total = 49; cap = 49; }
+  /* Ultraprocessad och dålig näring (Nutri-Score E) samtidigt: få tillsatser ska inte kunna lyfta upp den ur Dålig. */
+  if(ultra && parts.n!==null && parts.n<20 && total>24){ total = 24; cap = 24; }
   return {...base, total:Math.round(clamp(total,0,100)), cap,
     complete:Object.values(parts).every(v=>v!==null), onlyAdditives:parts.n===null && parts.p===null};
 }
@@ -703,14 +732,27 @@ const NUTS = [
   {k:'salt', hi:'Mycket salt', mo:'En del salt', lo:'Lite salt'},
 ];
 function fmtG(v){ return (v<10 ? String(Math.round(v*10)/10) : String(Math.round(v))).replace('.',',')+' g'; }
+/* Gränser per 100 g enligt den brittiska trafikljusmärkningen, som Open Food Facts också använder. */
+const LEVEL_LIM = {'sugars':[5,22.5], 'saturated-fat':[1.5,5], 'salt':[0.3,1.5]};
+const ADDED_SUGAR = /(socker|sukker|sokeri|sirap|sirup|sirop|syrup|glukos|glucos|dextros|fruktos|fructos|sackaros|sucros|saccharos|honung|honey|honig|miel|melass|molass|agave|maltextrakt|sugar|sucre|zucker|zucchero|azúcar|açúcar|suiker)/i;
+const ADDED_SUGAR_TAG = /^en:(.*sugar.*|.*syrup|glucose|dextrose|fructose|sucrose|honey|molasses|invert-sugar|malt-extract)$/;
+function hasAddedSugar(p){
+  if((p.itags||[]).some(t=>ADDED_SUGAR_TAG.test(t))) return true;
+  return p.text ? ADDED_SUGAR.test(p.text.replace(/sockerärt\w*|(utan tillsatt|naturligt förekommande|naturligt|mjölk)\s*socker\w*/gi,'')) : null;
+}
+function num100(p,k){ const v = (p.nutr||{})[k+'_100g']; return typeof v==='number' ? v : Number(v)||0; }
 function nutrientFacts(p){
   const bad = [], good = [], nu = p.nutr || {};
+  const addedSugar = hasAddedSugar(p);
   for(const n of NUTS){
-    const lv = p.levels && p.levels[n.k], v = nu[n.k+'_100g'];
+    const v = nu[n.k+'_100g'];
+    let lv = p.levels && p.levels[n.k];
+    if(!lv && typeof v==='number'){ const [lo,hi] = LEVEL_LIM[n.k]; lv = v>hi ? 'high' : v>lo ? 'moderate' : 'low'; }
     if(!lv) continue;
     const value = typeof v==='number' ? fmtG(v) : '';
-    if(lv==='high') bad.push({title:n.hi, value, c:'var(--bad)', w:3});
-    else if(lv==='moderate') bad.push({title:n.mo, value, c:'var(--mid)', w:1});
+    if(n.k==='sugars' && lv!=='low' && addedSugar===false){ good.push({title:'Bara naturligt socker', value, c:'var(--good)'}); continue; }
+    if(lv==='high') bad.push({title:n.k==='sugars'&&addedSugar ? 'Mycket tillsatt socker' : n.hi, value, c:'var(--bad)', w:3});
+    else if(lv==='moderate') bad.push({title:n.k==='sugars'&&addedSugar ? 'En del tillsatt socker' : n.mo, value, c:'var(--mid)', w:1});
     else if(lv==='low') good.push({title:n.lo, value, c:'var(--good)'});
   }
   const kcal = nu['energy-kcal_100g'], fib = nu['fiber_100g'], pro = nu['proteins_100g'];
@@ -974,7 +1016,7 @@ function cacheProduct(p){
 
 /* ================= Open Food Facts ================= */
 const FIELDS = ['code','product_name','product_name_sv','generic_name_sv','brands','quantity','image_front_small_url','nutriscore_grade','nutriscore_score',
-  'nutrient_levels','nutriments','additives_tags','labels_tags','categories_tags','nova_group','ingredients_text','ingredients_text_sv'].join(',');
+  'nutrient_levels','nutriments','additives_tags','labels_tags','categories_tags','nova_group','ingredients_text','ingredients_text_sv','ingredients_tags'].join(',');
 async function fetchProduct(code){
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${FIELDS}`;
   const ctl = new AbortController(), to = setTimeout(()=>ctl.abort(), 15000);
@@ -994,7 +1036,7 @@ function fromOff(j, code){
   const labels = j.labels_tags || [];
   return {code, source:'off', name:j.product_name_sv||j.product_name||j.generic_name_sv||'', brand:String(j.brands||'').split(',')[0].trim(),
     qty:j.quantity||'', img:j.image_front_small_url||'', nutriGrade:j.nutriscore_grade||null, nutriScore:j.nutriscore_score,
-    levels:j.nutrient_levels||null, nutr:j.nutriments||null, nova:j.nova_group||null,
+    levels:j.nutrient_levels||null, nutr:j.nutriments||null, nova:j.nova_group||null, cats:j.categories_tags||[], itags:j.ingredients_tags||[],
     organic:labels.some(l=>/(^|:)organic$|eu-organic|(^|:)krav/.test(l)),
     chark:isChark(j.categories_tags, (j.product_name_sv||'')+' '+(j.product_name||'')),
     text:j.ingredients_text_sv||j.ingredients_text||'', tags:j.additives_tags||[], fetched:Date.now()};
@@ -1108,12 +1150,12 @@ function renderResult(p, res, notes){
   const alerts = [];
   const alert = (title, text)=>alerts.push(el('div',{class:'alert'}, icon('warn'), el('div',{}, el('b',{}, title), el('span',{}, text))));
   if(s.chark) alert('Chark, processat kött', 'Cancerframkallande enligt WHO:s cancerforskningsbyrå IARC. Varje 50 g om dagen ökar risken för tjocktarmscancer med cirka 18 procent.');
-  if(s.ultra) alert('Ultraprocessad'+(s.novaEstimated?' (uppskattat)':''), 'Industriellt tillverkad, ofta med tillsatser och ingredienser som inte finns i ett vanligt kök.');
+  if(s.ultra) alert('Ultraprocessad'+(s.novaEstimated?' (uppskattat)':''), 'Industriellt tillverkad med ingredienser som inte finns i ett vanligt kök. Kopplas i studier till högre risk för hjärt-kärlsjukdom, typ 2-diabetes och för tidig död. I ett kontrollerat försök åt deltagarna 500 kcal mer per dag.');
   if(s.highRisk){ const hi = res.entries.filter(e=>e.risk==='hög').map(e=>e.code ? 'E'+e.code.slice(1)+' '+e.name.replace(/\s*\(E\d+[a-z]?\)/i,'') : e.name);
     alert('Tillsats med hög risk', hi.join(', ')+'. Tryck på raden nedan för att läsa varför.'); }
   if(alerts.length){
     const box = el('div',{class:'alerts'}, alerts);
-    if(s.cap===49) box.append(el('p',{class:'capline'}, 'Därför kan betyget inte bli högre än 49.'));
+    if(s.cap===49 || s.cap===24) box.append(el('p',{class:'capline'}, s.cap===24 ? 'Ultraprocessad med Nutri-Score E, så betyget kan inte bli högre än 24.' : 'Därför kan betyget inte bli högre än 49.'));
     hero.append(box);
   }
   if(s.cap==='ofullständig') addNote((s.parts.n===null ? 'Näringsvärden' : 'Ingredienslistan')+' saknas, så betyget kan inte bli högre än 59.');
@@ -1149,7 +1191,7 @@ function renderResult(p, res, notes){
     const h = res.entries.filter(e=>e.risk==='hög').length, m = res.entries.filter(e=>e.risk==='mellan').length, l = res.entries.filter(e=>e.risk==='låg').length;
     return h ? `${h} med hög risk.` : (m||l) ? [m&&`${m} med måttlig risk`, l&&`${l} med låg risk`].filter(Boolean).join(', ')+'.' : 'Inga bedömda tillsatser.'; })();
   main.append(el('h2',{}, 'Så blev betyget'), el('div',{class:'parts'},
-    partRow('Näring, 50 %', s.parts.n, p.nutriGrade && BANDS[String(p.nutriGrade).toLowerCase()] ? `Nutri-Score ${p.nutriGrade.toUpperCase()}.` : 'Näringsvärden saknas.'),
+    partRow('Näring, 50 %', s.parts.n, s.nutriGrade && BANDS[String(s.nutriGrade).toLowerCase()] ? `Nutri-Score ${String(s.nutriGrade).toUpperCase()}${s.sugarNatural?', uträknat utan fruktens och mjölkens eget socker':s.nutriEstimated?', uträknat från näringsvärdena':''}.` : 'Näringsvärden saknas.'),
     partRow('Bearbetning, 30 %', s.parts.p, s.nova ? `NOVA ${s.nova}: ${NOVA_TXT[s.nova]||''}${s.novaEstimated?', uppskattat från ingredienserna':''}.` : 'Bearbetningsgrad saknas.'),
     partRow('Tillsatser, 20 %', s.parts.a, addDesc)),
     btn('Så räknas betyget','ghost',()=>go('om')));
